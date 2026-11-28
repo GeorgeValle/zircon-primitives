@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: 2026 Jorge Guillermo Valle */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.root { box-sizing: border-box; display: inline-grid; font: inherit; gap: var(--zircon-progress-gap, 0.375rem); inline-size: auto; max-inline-size: 100%; min-inline-size: min(100%, var(--zircon-progress-min-inline-size, 12rem)); vertical-align: middle; }
+.header { align-items: baseline; box-sizing: border-box; display: grid; gap: var(--zircon-progress-header-gap, 0.75rem); grid-template-columns: minmax(0, 1fr) auto; min-inline-size: 0; }
+.label { color: var(--zircon-progress-label-color, #0f172a); min-inline-size: 0; overflow-wrap: anywhere; }
+.value { color: var(--zircon-progress-value-color, #64748b); min-inline-size: 0; overflow-wrap: anywhere; text-align: end; white-space: nowrap; }
+.track { background: var(--zircon-progress-track, #f1f5f9); block-size: var(--zircon-progress-height, var(--_zircon-progress-size-height, 0.5rem)); border: var(--zircon-progress-track-border, 0 solid transparent); border-radius: var(--zircon-progress-radius, 999px); box-sizing: border-box; box-shadow: var(--zircon-progress-track-shadow, none); inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; overflow: hidden; }
+.fill { background: var(--zircon-progress-fill, #7c3aed); block-size: 100%; border-radius: inherit; box-sizing: border-box; max-inline-size: 100%; min-inline-size: 0; }
+.sizeSm { --_zircon-progress-size-height: var(--zircon-progress-sm-height, 0.375rem); }
+.sizeMd { --_zircon-progress-size-height: var(--zircon-progress-md-height, 0.5rem); }
+.sizeLg { --_zircon-progress-size-height: var(--zircon-progress-lg-height, 0.75rem); }
+.fullWidth { inline-size: 100%; }
+.isDeterminate .fill { inline-size: var(--_zircon-progress-value, 0%); transition: inline-size var(--zircon-progress-transition-duration, 180ms) ease; }
+.isIndeterminate .fill { animation: zirconProgressIndeterminate var(--zircon-progress-animation-duration, 1.35s) ease-in-out infinite; background: var(--zircon-progress-indeterminate-fill, var(--zircon-progress-fill, #7c3aed)); inline-size: var(--zircon-progress-indeterminate-size, 40%); max-inline-size: none; }
+@media (prefers-reduced-motion: reduce) { .isDeterminate .fill { transition: none; } .isIndeterminate .fill { animation: none; inline-size: var(--zircon-progress-indeterminate-size, 40%); } }
+@keyframes zirconProgressIndeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }

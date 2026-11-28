@@ -1,0 +1,11 @@
+/* SPDX-FileCopyrightText: 2026 Jorge Guillermo Valle */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.root { background: var(--zircon-card-background, #ffffff); border-radius: var(--zircon-card-radius, 0.875rem); color: var(--zircon-card-color, #0f172a); font-family: var(--zircon-card-font-family, inherit); }
+.toneDefault { background: var(--zircon-card-background, #ffffff); }
+.toneMuted { background: var(--zircon-card-muted-background, #f1f5f9); }
+.isBordered { border: 1px solid var(--zircon-card-border, #dbe3ef); }
+.paddingNone { padding: 0; }
+.paddingSm { padding: var(--zircon-card-padding-sm, 0.75rem); }
+.paddingMd { padding: var(--zircon-card-padding-md, 1rem); }
+.paddingLg { padding: var(--zircon-card-padding-lg, 1.5rem); }

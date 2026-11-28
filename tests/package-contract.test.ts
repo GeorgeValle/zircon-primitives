@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 import * as rootExports from "../src/index.js";
 
 import {
+  Badge,
   Button,
+  Card,
   Divider,
   Input,
   Skeleton,
@@ -16,7 +18,26 @@ import {
 } from "../src/index.js";
 
 it("keeps the root runtime exports isolated from Drawer", () => {
-  expect(Object.keys(rootExports).sort()).toEqual(["Button", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton"]);
+  expect(Object.keys(rootExports).sort()).toEqual(["Badge", "Button", "Card", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton"]);
+});
+
+describe("IU-derived presentational primitives", () => {
+  it("renders Card as a div with native attributes and a consumer class", () => {
+    const markup = renderToStaticMarkup(createElement(Card, { bordered: false, padding: "lg", tone: "muted", className: "consumer", title: "Panel" }, "Details"));
+    expect(markup).toMatch(/^<div /);
+    expect(markup).toContain('title="Panel"');
+    expect(markup).toContain("consumer");
+    expect(markup).toContain("Details");
+    expect(markup).not.toContain("isBordered");
+  });
+
+  it.each(["neutral", "info", "success", "warning", "danger"] as const)("renders Badge tone %s as a span", (tone) => {
+    const markup = renderToStaticMarkup(createElement(Badge, { size: "sm", tone }, "Status"));
+    expect(markup).toMatch(/^<span /);
+    expect(markup).toContain("Status");
+    expect(markup).toContain("sizeSm");
+    expect(markup).toContain(`tone${tone[0].toUpperCase()}${tone.slice(1)}`);
+  });
 });
 
 describe("Button", () => {

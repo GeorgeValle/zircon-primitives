@@ -11,30 +11,44 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, relative } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const corepack = process.platform === "win32" ? "corepack.cmd" : "corepack";
 const expectedPackageFiles = [
+  "dist/components/Badge.d.ts",
   "dist/components/Button.d.ts",
+  "dist/components/Card.d.ts",
   "dist/components/Checkbox.d.ts",
   "dist/components/Divider.d.ts",
   "dist/components/Drawer.d.ts",
   "dist/components/Input.d.ts",
   "dist/components/RadioGroup.d.ts",
   "dist/components/Skeleton.d.ts",
+  "dist/components/Textarea.d.ts",
+  "dist/components/FileUpload.d.ts",
   "dist/drawer.d.ts",
   "dist/drawer.js",
+  "dist/file-upload.d.ts",
+  "dist/file-upload.js",
   "dist/index.d.ts",
   "dist/index.js",
   "dist/styles.css",
+  "dist/textarea.d.ts",
+  "dist/textarea.js",
   "LICENSE",
   "NOTICE",
   "package.json",
   "README.md",
 ];
+const sharedChunks = readdirSync(join(root, "dist", "chunks"));
+assert.equal(sharedChunks.length, 2, "Only Button and cx may be shared");
+for (const name of ["Button", "cx"]) {
+  assert.equal(sharedChunks.filter((file) => new RegExp(`^${name}-[A-Za-z0-9_-]+\\.js$`).test(file)).length, 1);
+}
+expectedPackageFiles.push(...sharedChunks.map((file) => `dist/chunks/${file}`));
 const expectedArchiveFiles = expectedPackageFiles.map((path) => `package/${path}`);
 const expectedDevDependencies = {
   "@testing-library/dom": "10.4.1",
@@ -93,7 +107,7 @@ function assertNoNpmrc(directory) {
 
 function assertManifest(manifest) {
   assert.equal(manifest.name, "@zircon-labs/primitives");
-  assert.equal(manifest.version, "0.1.0-beta.3");
+  assert.equal(manifest.version, "0.1.0-beta.4");
   assert.equal("private" in manifest, false);
   assert.equal(manifest.type, "module");
   assert.equal(manifest.license, "Apache-2.0");
@@ -109,6 +123,14 @@ function assertManifest(manifest) {
     "./drawer": {
       types: "./dist/drawer.d.ts",
       import: "./dist/drawer.js",
+    },
+    "./textarea": {
+      types: "./dist/textarea.d.ts",
+      import: "./dist/textarea.js",
+    },
+    "./file-upload": {
+      types: "./dist/file-upload.d.ts",
+      import: "./dist/file-upload.js",
     },
   });
   assert.deepEqual(manifest.sideEffects, ["**/*.css"]);
@@ -172,15 +194,15 @@ try {
   assertNoNpmrc(root);
   assert.equal(
     readFileSync(join(root, "NOTICE"), "utf8"),
-    "Zircon Primitives\nCopyright 2026 Jorge Guillermo Valle\n",
+    "Zircon Primitives\nCopyright 2026 Jorge Guillermo Valle\nAdapted component implementations and styles: Copyright 2026 Jorge Guillermo Valle.\nRedistributed under Apache License 2.0 with the copyright holder's authorization.\n",
   );
 
   const bundle = readFileSync(join(root, "dist", "index.js"), "utf8");
   assert.match(bundle, /from ["']react\/jsx-runtime["']/);
-  assert.doesNotMatch(bundle, /["']use client["']|Drawer|composeRefs/);
+  assert.doesNotMatch(bundle, /["']use client["']|Drawer|Textarea|FileUpload|Progress|composeRefs/);
   assert.doesNotMatch(bundle, /@zircon-labs\/iu|react\.production|minified React error/i);
   const exportedNames = bundle.match(/export \{([^}]+)\}/)?.[1] ?? "";
-  for (const name of ["Button", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton"]) {
+  for (const name of ["Badge", "Button", "Card", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton"]) {
     assert.match(exportedNames, new RegExp(`\\b${name}\\b`), `Missing public export: ${name}`);
   }
 
@@ -188,8 +210,21 @@ try {
   assert.match(drawerBundle, /^"use client";/);
   assert.equal((drawerBundle.match(/["']use client["']/g) ?? []).length, 1);
   assert.doesNotMatch(drawerBundle, /@zircon-labs\/iu|--_?iu-|sourceMappingURL/);
-  for (const entry of [bundle, drawerBundle]) {
-    assert.doesNotMatch(entry, /(?:from\s*|import\s*\()["']\./);
+  const textareaBundle = readFileSync(join(root, "dist", "textarea.js"), "utf8");
+  const fileUploadBundle = readFileSync(join(root, "dist", "file-upload.js"), "utf8");
+  for (const entry of [drawerBundle, textareaBundle, fileUploadBundle]) {
+    assert.match(entry, /^"use client";/);
+    assert.equal((entry.match(/["']use client["']/g) ?? []).length, 1);
+  }
+  assert.match(fileUploadBundle, /progressbar/);
+  assert.doesNotMatch(fileUploadBundle, /@zircon-labs\/iu|--_?iu-/);
+  for (const file of ["index.js", "drawer.js", "textarea.js", "file-upload.js", ...sharedChunks.map((name) => `chunks/${name}`)]) {
+    const entry = readFileSync(join(root, "dist", file), "utf8");
+    assert.doesNotMatch(entry, /@zircon-labs\/iu|sourceMappingURL/);
+    for (const match of entry.matchAll(/from ["'](\.[^"']+)["']/g)) {
+      const target = resolve(join(root, "dist"), dirname(file), match[1]);
+      assert.ok(expectedPackageFiles.includes(relative(root, target)), `Missing shared chunk ${match[1]} from ${file}`);
+    }
     assert.doesNotMatch(entry, /sourceMappingURL/);
   }
   const drawerTypes = readFileSync(join(root, "dist", "drawer.d.ts"), "utf8");
@@ -197,6 +232,11 @@ try {
   const componentTypes = readFileSync(join(root, "dist", "components", "Drawer.d.ts"), "utf8");
   assert.match(componentTypes, /HTMLDialogElement/);
   assert.doesNotMatch(componentTypes, /internal\//);
+  for (const [subpath, pattern] of [["textarea", /TextareaProps/], ["file-upload", /FileUploadProps.*FileUploadSize.*FileUploadStatus/]]) {
+    assert.match(readFileSync(join(root, "dist", `${subpath}.d.ts`), "utf8"), pattern);
+  }
+  assert.doesNotMatch(readFileSync(join(root, "dist", "index.d.ts"), "utf8"), /Textarea|FileUpload|Progress/);
+  assert.equal(expectedPackageFiles.some((file) => file.includes("Progress.d.ts")), false);
 
   const stylesheet = readFileSync(join(root, "dist", "styles.css"), "utf8");
   for (const token of [
@@ -212,6 +252,11 @@ try {
     "--zircon-skeleton-background",
     "--zircon-skeleton-highlight",
     "--zircon-skeleton-radius",
+    "--zircon-card-background",
+    "--zircon-textarea-background",
+    "--zircon-badge-warning-background",
+    "--zircon-file-upload-radius",
+    "--zircon-progress-track",
   ]) {
     assert.ok(stylesheet.includes(token), `Missing public CSS token: ${token}`);
   }
@@ -229,8 +274,8 @@ try {
   assert.match(stylesheet, /@media\s*\(forced-colors:\s*active\)/);
   assert.equal(
     (stylesheet.match(/outline:2px solid Highlight/gi) ?? []).length,
-    2,
-    "Button and Input must retain visible focus outlines in forced-colors mode",
+    3,
+    "Button, Input, and Textarea must retain visible focus outlines in forced-colors mode",
   );
   const textInputTypeSelector =
     ":is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number])";
@@ -291,6 +336,14 @@ try {
     .split("\n")
     .sort();
   assert.deepEqual(archiveFiles, [...expectedArchiveFiles].sort());
+  assert.equal(archiveFiles.filter((path) => path.endsWith(".map")).length, 0, "Tarball must not include source maps");
+  for (const path of archiveFiles.filter((file) => /\.(?:js|css)$/.test(file))) {
+    assert.doesNotMatch(
+      run("tar", ["-xOzf", tarball, path], { env: isolatedEnv }),
+      /sourceMappingURL/,
+      `Unexpected sourceMappingURL in packed ${path}`,
+    );
+  }
   const packedManifest = JSON.parse(
     run("tar", ["-xOzf", tarball, "package/package.json"], { env: isolatedEnv }),
   );
@@ -360,10 +413,12 @@ try {
     import { createElement } from "react";
     import { renderToStaticMarkup } from "react-dom/server";
     import * as rootExports from "@zircon-labs/primitives";
-    import { Button, Checkbox, Divider, Input, RadioGroup, Skeleton } from "@zircon-labs/primitives";
+    import { Badge, Button, Card, Checkbox, Divider, Input, RadioGroup, Skeleton } from "@zircon-labs/primitives";
     import { Drawer } from "@zircon-labs/primitives/drawer";
+    import { Textarea } from "@zircon-labs/primitives/textarea";
+    import { FileUpload } from "@zircon-labs/primitives/file-upload";
 
-    if (Object.keys(rootExports).sort().join(",") !== "Button,Checkbox,Divider,Input,RadioGroup,Skeleton") process.exit(1);
+    if (Object.keys(rootExports).sort().join(",") !== "Badge,Button,Card,Checkbox,Divider,Input,RadioGroup,Skeleton") process.exit(1);
     const drawer = renderToStaticMarkup(createElement(Drawer, {
       open: true, onOpenChange() {}, title: "Details", closeLabel: "Close", children: "Body",
     }));
@@ -376,6 +431,11 @@ try {
     const skeleton = renderToStaticMarkup(createElement(Skeleton, { animated: false }));
     const checkbox = renderToStaticMarkup(createElement(Checkbox, { label: "Include notes", hint: "Optional" }));
     const radio = renderToStaticMarkup(createElement(RadioGroup, { name: "choice", label: "Choose", options: [{value: "a", label: "Alpha"}] }));
+    const badge = renderToStaticMarkup(createElement(Badge, { tone: "warning" }, "Caution"));
+    const card = renderToStaticMarkup(createElement(Card, { padding: "lg" }, "Content"));
+    const textarea = renderToStaticMarkup(createElement(Textarea, { label: "Notes", hint: "Optional" }));
+    const upload = renderToStaticMarkup(createElement(FileUpload, { files: [], onFilesChange() {}, ariaLabel: "Files", dropLabel: "Drop files", selectLabel: "Select files", loadingLabel: "Loading", status: "loading" }));
+    if (!badge.includes("Caution") || !card.includes("Content") || !textarea.includes('aria-describedby=') || !upload.includes('aria-busy="true"') || !upload.includes('role="progressbar"')) process.exit(1);
     if (!checkbox.includes('type="checkbox"') || !checkbox.includes('aria-describedby=') || !radio.includes('type="radio"') || !radio.includes("Alpha")) process.exit(1);
     if (!button.includes('type="button"') || !button.includes("Remove")) process.exit(1);
     if (!divider.includes("Section") || !input.includes('type="number"')) process.exit(1);
@@ -383,7 +443,7 @@ try {
 
     const stylesUrl = import.meta.resolve("@zircon-labs/primitives/styles.css");
     const styles = readFileSync(fileURLToPath(stylesUrl), "utf8");
-    if (!styles.includes("--zircon-divider-color-subtle")) process.exit(1);
+    if (!styles.includes("--zircon-divider-color-subtle") || !styles.includes("--zircon-file-upload-radius")) process.exit(1);
   `;
   run(process.execPath, ["--input-type=module", "--eval", consumerCheck], {
     cwd: consumer,
@@ -393,9 +453,15 @@ try {
   writeFileSync(typeFixture, `
     import { createRef } from "react";
     import { Drawer, type DrawerProps, type DrawerSide, type DrawerSize } from "@zircon-labs/primitives/drawer";
-    import { Button, Checkbox, Divider, Input, RadioGroup, Skeleton, type CheckboxDensity, type CheckboxProps, type RadioGroupDensity, type RadioGroupOption, type RadioGroupOrientation, type RadioGroupProps } from "@zircon-labs/primitives";
+    import { Badge, Button, Card, Checkbox, Divider, Input, RadioGroup, Skeleton, type BadgeProps, type BadgeSize, type BadgeTone, type CardProps, type CardPadding, type CardTone, type CheckboxDensity, type CheckboxProps, type RadioGroupDensity, type RadioGroupOption, type RadioGroupOrientation, type RadioGroupProps } from "@zircon-labs/primitives";
+    import { Textarea, type TextareaProps } from "@zircon-labs/primitives/textarea";
+    import { FileUpload, type FileUploadProps, type FileUploadSize, type FileUploadStatus } from "@zircon-labs/primitives/file-upload";
     // @ts-expect-error Drawer is not a root export.
     import { Drawer as RootDrawer } from "@zircon-labs/primitives";
+    // @ts-expect-error Textarea is client-only and not a root export.
+    import { Textarea as RootTextarea } from "@zircon-labs/primitives";
+    // @ts-expect-error Progress is internal.
+    import { Progress } from "@zircon-labs/primitives";
     const side: DrawerSide = "left";
     const size: DrawerSize = "sm";
     const props: DrawerProps = {
@@ -407,12 +473,50 @@ try {
     const options: RadioGroupOption[] = [{ value: "a", label: "Alpha" }];
     const checkProps: CheckboxProps = { label: "Notes", density, ref: createRef<HTMLInputElement>() };
     const radioProps: RadioGroupProps = { name: "choice", options, density, orientation, ref: createRef<HTMLFieldSetElement>() };
-    <><Drawer {...props} /><Button /><Checkbox {...checkProps} /><Divider /><Input /><RadioGroup {...radioProps} /><Skeleton /></>;
+    const badgeSize: BadgeSize = "sm";
+    const badgeTone: BadgeTone = "info";
+    const badgeProps: BadgeProps = { size: badgeSize, tone: badgeTone };
+    const cardPadding: CardPadding = "md";
+    const cardTone: CardTone = "muted";
+    const cardProps: CardProps = { padding: cardPadding, tone: cardTone, ref: createRef<HTMLDivElement>() };
+    const textareaProps: TextareaProps = { label: "Notes", ref: createRef<HTMLTextAreaElement>() };
+    const uploadSize: FileUploadSize = "lg";
+    const uploadStatus: FileUploadStatus = "idle";
+    const uploadProps: FileUploadProps = { size: uploadSize, status: uploadStatus, files: [], onFilesChange() {}, ariaLabel: "Files", dropLabel: "Drop", selectLabel: "Select", loadingLabel: "Loading" };
+    <><Drawer {...props} /><Badge {...badgeProps} /><Button /><Card {...cardProps} /><Checkbox {...checkProps} /><Divider /><Input /><RadioGroup {...radioProps} /><Skeleton /><Textarea {...textareaProps} /><FileUpload {...uploadProps} /></>;
   `, "utf8");
   run(process.execPath, [
     join(root, "scripts", "tsc-native.mjs"), "--noEmit", "--strict", "--jsx", "react-jsx",
     "--target", "ES2022", "--module", "NodeNext", "--moduleResolution", "NodeNext", typeFixture,
   ], { cwd: consumer, env: isolatedEnv });
+
+  // Bundle the installed tarball from an independent Vite app, including its CSS
+  // and every entry. This also resolves the shared Button and cx chunks.
+  writeFileSync(join(consumer, "index.html"), '<div id="root"></div><script type="module" src="/entry.jsx"></script>\n', "utf8");
+  writeFileSync(join(consumer, "entry.jsx"), `
+    import { createElement } from "react";
+    import { createRoot } from "react-dom/client";
+    import { Badge, Card } from "@zircon-labs/primitives";
+    import { Drawer } from "@zircon-labs/primitives/drawer";
+    import { Textarea } from "@zircon-labs/primitives/textarea";
+    import { FileUpload } from "@zircon-labs/primitives/file-upload";
+    import "@zircon-labs/primitives/styles.css";
+    createRoot(document.getElementById("root")).render(createElement(Card, null,
+      createElement(Badge, null, "Ready"), createElement(Textarea, { label: "Notes" }),
+      createElement(FileUpload, { files: [], onFilesChange() {}, ariaLabel: "Files", dropLabel: "Drop", selectLabel: "Select", loadingLabel: "Loading" }),
+      createElement(Drawer, { open: false, onOpenChange() {}, title: "Details", closeLabel: "Close", children: "Body" })
+    ));
+  `, "utf8");
+  const consumerBuild = join(temporaryRoot, "consumer-build");
+  const viteConfig = join(temporaryRoot, "consumer-vite.config.mjs");
+  writeFileSync(viteConfig, `export default { root: ${JSON.stringify(consumer)}, build: { outDir: ${JSON.stringify(consumerBuild)} } };\n`, "utf8");
+  run(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "build", "--config", viteConfig], {
+    cwd: consumer,
+    env: isolatedEnv,
+  });
+  const assets = readdirSync(join(consumerBuild, "assets"));
+  assert.ok(assets.some((name) => name.endsWith(".css")), "Consumer build must emit package CSS");
+  assert.ok(assets.some((name) => name.endsWith(".js")), "Consumer build must emit package JS");
 } catch (error) {
   verificationError = error;
 } finally {

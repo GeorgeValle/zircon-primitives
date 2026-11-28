@@ -1,0 +1,11 @@
+/* SPDX-FileCopyrightText: 2026 Jorge Guillermo Valle */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.root { align-items: center; border-radius: var(--zircon-badge-radius, 999px); display: inline-flex; font-family: var(--zircon-badge-font-family, inherit); font-weight: var(--zircon-badge-font-weight, 700); line-height: 1; white-space: nowrap; }
+.sizeSm { font-size: var(--zircon-badge-sm-font-size, 0.75rem); min-height: var(--zircon-badge-sm-min-height, 1.25rem); padding: 0 var(--zircon-badge-sm-padding-inline, 0.5rem); }
+.sizeMd { font-size: var(--zircon-badge-md-font-size, 0.8125rem); min-height: var(--zircon-badge-md-min-height, 1.5rem); padding: 0 var(--zircon-badge-md-padding-inline, 0.75rem); }
+.toneNeutral { background: var(--zircon-badge-neutral-background, #f1f5f9); color: var(--zircon-badge-neutral-color, #0f172a); }
+.toneInfo { background: var(--zircon-badge-info-background, rgb(37 99 235 / 0.12)); color: var(--zircon-badge-info-color, #2563eb); }
+.toneSuccess { background: var(--zircon-badge-success-background, rgb(22 163 74 / 0.12)); color: var(--zircon-badge-success-color, #16a34a); }
+.toneWarning { background: var(--zircon-badge-warning-background, rgb(217 119 6 / 0.14)); color: var(--zircon-badge-warning-color, #d97706); }
+.toneDanger { background: var(--zircon-badge-danger-background, rgb(220 38 38 / 0.12)); color: var(--zircon-badge-danger-color, #dc2626); }

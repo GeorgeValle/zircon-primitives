@@ -1,0 +1,25 @@
+/* SPDX-FileCopyrightText: 2026 Jorge Guillermo Valle */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.root { color: var(--zircon-file-upload-color, #0f172a); display: grid; font: inherit; gap: var(--zircon-file-upload-gap, var(--_zircon-file-upload-size-gap, 0.75rem)); }
+.dropzone { align-items: center; background: var(--zircon-file-upload-background, #f1f5f9); border: 1px dashed var(--zircon-file-upload-border, #dbe3ef); box-shadow: var(--zircon-file-upload-inset-shadow, none); border-radius: var(--zircon-file-upload-radius, 0.875rem); display: grid; gap: var(--zircon-file-upload-gap, var(--_zircon-file-upload-size-gap, 0.75rem)); justify-items: center; padding: var(--zircon-file-upload-padding, var(--_zircon-file-upload-size-padding, 1.25rem)); text-align: center; transition: background var(--zircon-file-upload-transition, 120ms ease), border-color var(--zircon-file-upload-transition, 120ms ease), box-shadow var(--zircon-file-upload-transition, 120ms ease), opacity var(--zircon-file-upload-transition, 120ms ease); }
+.dropzone:focus-within { box-shadow: 0 0 0 3px var(--zircon-file-upload-focus-ring, rgb(124 58 237 / 0.18)); }
+.dropLabel { color: var(--zircon-file-upload-muted-color, #64748b); margin: 0; }
+.actions { display: inline-flex; }
+.selectButton {
+  --zircon-button-radius: var(--zircon-file-upload-button-radius, 0.625rem);
+  --zircon-button-primary-background: var(--zircon-file-upload-button-background, #7c3aed);
+  --zircon-button-primary-color: var(--zircon-file-upload-button-color, #ffffff);
+  --zircon-button-primary-background-hover: var(--zircon-file-upload-button-hover-background, #6d28d9);
+  --zircon-button-focus-ring: var(--zircon-file-upload-button-focus-ring, rgb(124 58 237 / 0.18));
+  line-height: 1;
+  padding-block: 0;
+}
+.input { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+.list { display: grid; gap: var(--zircon-file-upload-list-gap, 0.5rem); list-style: none; margin: 0; padding: 0; }
+.item { background: var(--zircon-file-upload-item-background, #ffffff); border: 1px solid var(--zircon-file-upload-item-border, #dbe3ef); border-radius: var(--zircon-file-upload-item-radius, 0.625rem); padding: var(--zircon-file-upload-item-padding, 0.5rem 0.75rem); }
+.sizeSm { --_zircon-file-upload-size-padding: var(--zircon-file-upload-padding-sm, 0.75rem); --_zircon-file-upload-size-gap: var(--zircon-file-upload-gap-sm, 0.5rem); font-size: 0.875rem; }
+.sizeMd { --_zircon-file-upload-size-padding: var(--zircon-file-upload-padding-md, 1.25rem); --_zircon-file-upload-size-gap: var(--zircon-file-upload-gap-md, 0.75rem); font-size: 0.9375rem; }
+.sizeLg { --_zircon-file-upload-size-padding: var(--zircon-file-upload-padding-lg, 1.5rem); --_zircon-file-upload-size-gap: var(--zircon-file-upload-gap-lg, 1rem); font-size: 1rem; }
+.isDragging .dropzone { background: var(--zircon-file-upload-active-background, color-mix(in srgb, var(--zircon-file-upload-active-border, #7c3aed) 12%, #ffffff)); box-shadow: var(--zircon-file-upload-active-shadow, none); border-color: var(--zircon-file-upload-active-border, #7c3aed); }
+.isDisabled .dropzone, .isLoading .dropzone { opacity: 0.65; }

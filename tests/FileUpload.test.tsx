@@ -47,6 +47,21 @@ describe("FileUpload", () => {
     expect(onFilesChange).toHaveBeenCalledExactlyOnceWith([first]);
   });
 
+  it.each(["picker", "drop"] as const)("matches the entire compound extension on %s", (method) => {
+    const onFilesChange = vi.fn();
+    const onRejectedFiles = vi.fn();
+    render(<FileUpload {...baseProps} accept=".tar.gz" multiple onFilesChange={onFilesChange} onRejectedFiles={onRejectedFiles} />);
+    const archive = makeFile("archivo.TAR.GZ", "application/gzip");
+    const other = makeFile("archivo.gz", "application/gzip");
+    if (method === "picker") {
+      fireEvent.change(screen.getByLabelText("Select files"), { target: { files: [archive, other] } });
+    } else {
+      fireEvent.drop(screen.getByRole("group").firstElementChild as HTMLElement, drag([archive, other]));
+    }
+    expect(onFilesChange).toHaveBeenCalledExactlyOnceWith([archive]);
+    expect(onRejectedFiles).toHaveBeenCalledExactlyOnceWith([other]);
+  });
+
   it("shares MIME filtering between picker and drop and preserves nested drag state", () => {
     const onFilesChange = vi.fn();
     const onRejectedFiles = vi.fn();

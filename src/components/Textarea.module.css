@@ -7,6 +7,7 @@
 .control { background: var(--zircon-textarea-background, #ffffff); border: 1px solid var(--zircon-textarea-border, #dbe3ef); box-shadow: var(--zircon-textarea-inset-shadow, none); border-radius: var(--zircon-textarea-radius, 0.625rem); color: var(--zircon-textarea-color, #0f172a); font-family: var(--zircon-textarea-font-family, inherit); font-size: 0.9375rem; min-height: 6rem; padding: var(--zircon-textarea-padding, 0.75rem); resize: vertical; transition: border-color var(--zircon-textarea-transition, 120ms ease), box-shadow var(--zircon-textarea-transition, 120ms ease), opacity var(--zircon-textarea-transition, 120ms ease); }
 .control::placeholder { color: var(--zircon-textarea-placeholder-color, #64748b); }
 .control:focus { border-color: var(--zircon-textarea-focus-border, #7c3aed); box-shadow: 0 0 0 3px var(--zircon-textarea-focus-ring, rgb(124 58 237 / 0.18)); outline: none; }
+@media (forced-colors: active) { .control:focus-visible { box-shadow: none; outline: 2px solid Highlight; outline-offset: 2px; } }
 .control:disabled { background: var(--zircon-textarea-disabled-background, #f1f5f9); cursor: not-allowed; opacity: 0.7; }
 .hasError { border-color: var(--zircon-textarea-error-border, #dc2626); }
 .help { color: var(--zircon-textarea-hint-color, #64748b); font-size: 0.8125rem; }

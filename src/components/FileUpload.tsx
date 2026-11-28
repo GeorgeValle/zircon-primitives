@@ -32,15 +32,13 @@ export interface FileUploadProps {
 const sizeClasses: Record<FileUploadSize, string> = { sm: styles.sizeSm, md: styles.sizeMd, lg: styles.sizeLg };
 
 function hasFileDrag(dataTransfer: DataTransfer): boolean { return Array.from(dataTransfer.types).includes("Files"); }
-function getExtension(fileName: string): string { const index = fileName.lastIndexOf("."); return index >= 0 ? fileName.slice(index).toLowerCase() : ""; }
-
 function acceptsFile(file: File, accept?: string): boolean {
   const tokens = accept?.split(",").map((token) => token.trim().toLowerCase()).filter(Boolean) ?? [];
   if (tokens.length === 0) return true;
   const fileType = file.type.toLowerCase();
-  const fileExtension = getExtension(file.name);
+  const fileName = file.name.toLowerCase();
   return tokens.some((token) => {
-    if (token.startsWith(".")) return fileExtension === token;
+    if (token.startsWith(".")) return fileName.endsWith(token);
     if (token.endsWith("/*")) return fileType.startsWith(token.slice(0, -1));
     return fileType === token;
   });

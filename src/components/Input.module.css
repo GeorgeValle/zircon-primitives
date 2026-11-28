@@ -19,7 +19,8 @@
   appearance: none;
 }
 
-.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]) {
+.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]),
+.multiline {
   background: var(--zircon-input-background, #fff);
   border: 1px solid var(--zircon-input-border, #cbd5e1);
   border-radius: var(--zircon-input-radius, 0.375rem);
@@ -35,11 +36,18 @@
     opacity var(--zircon-input-transition, 120ms ease);
 }
 
-.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"])::placeholder {
+.multiline {
+  min-block-size: var(--zircon-textarea-min-block-size, 6rem);
+  resize: vertical;
+}
+
+.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"])::placeholder,
+.multiline::placeholder {
   color: var(--zircon-input-placeholder-color, #64748b);
 }
 
-.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]):focus-visible {
+.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]):focus-visible,
+.multiline:focus-visible {
   border-color: var(--zircon-input-focus-border, #2563eb);
   box-shadow: 0 0 0 3px var(--zircon-input-focus-ring, rgb(37 99 235 / 0.18));
   outline: 2px solid transparent;
@@ -47,19 +55,22 @@
 }
 
 @media (forced-colors: active) {
-  .control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]):focus-visible {
+  .control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]):focus-visible,
+  .multiline:focus-visible {
     box-shadow: none;
     outline: 2px solid Highlight;
   }
 }
 
-.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]):disabled {
+.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"]):disabled,
+.multiline:disabled {
   background: var(--zircon-input-disabled-background, #f1f5f9);
   cursor: not-allowed;
   opacity: var(--zircon-input-disabled-opacity, 0.7);
 }
 
-.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"])[aria-invalid="true"] {
+.control:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"])[aria-invalid="true"],
+.multiline[aria-invalid="true"] {
   border-color: var(--zircon-input-error-border, #dc2626);
 }
 

@@ -1,14 +1,15 @@
 # Zircon Primitives
 
 `@zircon-labs/primitives` provides small, reusable React UI primitives. Version
-`0.1.0-beta.2` is published. This checkout prepares `0.1.0-beta.3`, adding
-Checkbox and RadioGroup; beta.3 has not been published and requires separate authorization.
+`0.1.0-beta.3` is published. This checkout prepares `0.1.0-beta.4`, adding
+Card, Textarea, and FileUpload.
 
-This checkout exports `Button`, `Checkbox`, `Divider`, `Input`, `RadioGroup`, and `Skeleton`. React
-19 is required as a peer dependency.
+This checkout exports `Button`, `Card`, `Checkbox`, `Divider`, `Input`,
+`RadioGroup`, `Skeleton`, and `Textarea` at the package root. `Drawer` and
+`FileUpload` have dedicated client entries. React 19 is a peer dependency.
 
 Install the existing prerelease with
-`pnpm add @zircon-labs/primitives@0.1.0-beta.2` and import the root components and
+`pnpm add @zircon-labs/primitives@0.1.0-beta.3` and import the root components and
 stylesheet:
 
 ```tsx
@@ -32,10 +33,72 @@ import "@zircon-labs/primitives/styles.css";
 was supplied. Hint and error descriptions are combined with a consumer-provided
 `aria-describedby`, and an error sets `aria-invalid`.
 
+### Card and Textarea
+
+Both are available in the `0.1.0-beta.4` candidate. Import the package stylesheet
+once at the application boundary.
+
+```tsx
+import { Card, Textarea } from "@zircon-labs/primitives";
+
+<Card padding="lg">
+  <Textarea label="Description" name="description" rows={4} />
+</Card>
+```
+
+`Card` forwards native `div` props and its ref. It defaults to `padding="md"`
+with a border. Use `padding="none"` for edge-to-edge content or `bordered={false}`
+to remove the border. Customize its background, color, border, radius, and
+padding with `--zircon-card-background`, `--zircon-card-color`,
+`--zircon-card-border`, `--zircon-card-radius`, and `--zircon-card-padding-sm`,
+`--zircon-card-padding-md`, or `--zircon-card-padding-lg`.
+
+`Textarea` forwards native textarea props and its ref. It supports `value` and
+`onChange` or `defaultValue`. Its label, hint, and error are associated with the
+control. It follows the Input field tokens and adds
+`--zircon-textarea-min-block-size` for the multiline height.
+
+### FileUpload
+
+Use the dedicated client entry in the `0.1.0-beta.4` candidate:
+
+```tsx
+"use client";
+
+import { FileUpload } from "@zircon-labs/primitives/file-upload";
+import "@zircon-labs/primitives/styles.css";
+
+export function PhotoField({ onSelect }: { onSelect: (files: File[]) => void }) {
+  return (
+    <FileUpload
+      accept="image/*"
+      selectLabel="Choose a photo"
+      dropLabel="Or drop a photo here"
+      onFilesSelect={onSelect}
+    />
+  );
+}
+```
+
+The picker delivers files through `onFilesSelect`. It clears the native selection
+after each change so the same file can be selected again. The app owns the selected
+files, previews, server validation, upload, and storage. The picker matches MIME
+types, wildcard MIME families, and filename extensions case-insensitively. With
+`multiple={false}` (the default), the first matching file is selected. The optional
+`onRejectedFiles` receives mismatches and additional files in single mode.
+Use `disabled` while the app is busy. Supply `dropLabel` to describe drag and drop
+and `aria-describedby` for any additional help text.
+
+FileUpload supports `--zircon-file-upload-background`, `--zircon-file-upload-border`,
+`--zircon-file-upload-active-border`, `--zircon-file-upload-color`,
+`--zircon-file-upload-radius`, `--zircon-file-upload-padding`,
+`--zircon-file-upload-focus`, `--zircon-file-upload-disabled-color`, and
+`--zircon-file-upload-hint-color`.
+
 ### Choices
 
-The following components are prepared in this checkout and are not included in
-the published beta.2. Import the stylesheet once at the application boundary:
+Checkbox and RadioGroup are available starting in beta.3. Import the stylesheet
+once at the application boundary:
 
 ```tsx
 import { Checkbox, RadioGroup } from "@zircon-labs/primitives";

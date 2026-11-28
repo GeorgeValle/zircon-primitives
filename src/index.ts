@@ -3,6 +3,8 @@
 
 export { Button } from "./components/Button.js";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/Button.js";
+export { Card } from "./components/Card.js";
+export type { CardPadding, CardProps } from "./components/Card.js";
 export { Checkbox } from "./components/Checkbox.js";
 export type { CheckboxDensity, CheckboxProps } from "./components/Checkbox.js";
 export { Divider } from "./components/Divider.js";
@@ -19,3 +21,5 @@ export { RadioGroup } from "./components/RadioGroup.js";
 export type { RadioGroupDensity, RadioGroupOption, RadioGroupOrientation, RadioGroupProps } from "./components/RadioGroup.js";
 export { Skeleton } from "./components/Skeleton.js";
 export type { SkeletonProps, SkeletonVariant } from "./components/Skeleton.js";
+export { Textarea } from "./components/Textarea.js";
+export type { TextareaProps } from "./components/Textarea.js";

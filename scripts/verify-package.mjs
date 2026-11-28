@@ -19,14 +19,19 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const corepack = process.platform === "win32" ? "corepack.cmd" : "corepack";
 const expectedPackageFiles = [
   "dist/components/Button.d.ts",
+  "dist/components/Card.d.ts",
   "dist/components/Checkbox.d.ts",
   "dist/components/Divider.d.ts",
   "dist/components/Drawer.d.ts",
+  "dist/components/FileUpload.d.ts",
   "dist/components/Input.d.ts",
   "dist/components/RadioGroup.d.ts",
   "dist/components/Skeleton.d.ts",
+  "dist/components/Textarea.d.ts",
   "dist/drawer.d.ts",
   "dist/drawer.js",
+  "dist/file-upload.d.ts",
+  "dist/file-upload.js",
   "dist/index.d.ts",
   "dist/index.js",
   "dist/styles.css",
@@ -93,7 +98,7 @@ function assertNoNpmrc(directory) {
 
 function assertManifest(manifest) {
   assert.equal(manifest.name, "@zircon-labs/primitives");
-  assert.equal(manifest.version, "0.1.0-beta.3");
+  assert.equal(manifest.version, "0.1.0-beta.4");
   assert.equal("private" in manifest, false);
   assert.equal(manifest.type, "module");
   assert.equal(manifest.license, "Apache-2.0");
@@ -109,6 +114,10 @@ function assertManifest(manifest) {
     "./drawer": {
       types: "./dist/drawer.d.ts",
       import: "./dist/drawer.js",
+    },
+    "./file-upload": {
+      types: "./dist/file-upload.d.ts",
+      import: "./dist/file-upload.js",
     },
   });
   assert.deepEqual(manifest.sideEffects, ["**/*.css"]);
@@ -177,18 +186,21 @@ try {
 
   const bundle = readFileSync(join(root, "dist", "index.js"), "utf8");
   assert.match(bundle, /from ["']react\/jsx-runtime["']/);
-  assert.doesNotMatch(bundle, /["']use client["']|Drawer|composeRefs/);
+  assert.doesNotMatch(bundle, /["']use client["']|Drawer|composeRefs|FileUpload/);
   assert.doesNotMatch(bundle, /@zircon-labs\/iu|react\.production|minified React error/i);
   const exportedNames = bundle.match(/export \{([^}]+)\}/)?.[1] ?? "";
-  for (const name of ["Button", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton"]) {
+  for (const name of ["Button", "Card", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton", "Textarea"]) {
     assert.match(exportedNames, new RegExp(`\\b${name}\\b`), `Missing public export: ${name}`);
   }
 
   const drawerBundle = readFileSync(join(root, "dist", "drawer.js"), "utf8");
-  assert.match(drawerBundle, /^"use client";/);
-  assert.equal((drawerBundle.match(/["']use client["']/g) ?? []).length, 1);
-  assert.doesNotMatch(drawerBundle, /@zircon-labs\/iu|--_?iu-|sourceMappingURL/);
-  for (const entry of [bundle, drawerBundle]) {
+  const fileUploadBundle = readFileSync(join(root, "dist", "file-upload.js"), "utf8");
+  for (const entry of [drawerBundle, fileUploadBundle]) {
+    assert.match(entry, /^"use client";/);
+    assert.equal((entry.match(/["']use client["']/g) ?? []).length, 1);
+    assert.doesNotMatch(entry, /@zircon-labs\/iu|--_?iu-/);
+  }
+  for (const entry of [bundle, drawerBundle, fileUploadBundle]) {
     assert.doesNotMatch(entry, /(?:from\s*|import\s*\()["']\./);
     assert.doesNotMatch(entry, /sourceMappingURL/);
   }
@@ -205,6 +217,9 @@ try {
     "--zircon-divider-spacing-md",
     "--zircon-button-primary-background",
     "--zircon-button-danger-background",
+    "--zircon-card-background",
+    "--zircon-file-upload-active-border",
+    "--zircon-file-upload-focus",
     "--zircon-input-background",
     "--zircon-input-border",
     "--zircon-checkbox-accent",
@@ -212,6 +227,7 @@ try {
     "--zircon-skeleton-background",
     "--zircon-skeleton-highlight",
     "--zircon-skeleton-radius",
+    "--zircon-textarea-min-block-size",
   ]) {
     assert.ok(stylesheet.includes(token), `Missing public CSS token: ${token}`);
   }
@@ -230,7 +246,7 @@ try {
   assert.equal(
     (stylesheet.match(/outline:2px solid Highlight/gi) ?? []).length,
     2,
-    "Button and Input must retain visible focus outlines in forced-colors mode",
+    "Button and the shared Input and Textarea rule must retain visible focus outlines in forced-colors mode",
   );
   const textInputTypeSelector =
     ":is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],[type=number])";
@@ -360,10 +376,11 @@ try {
     import { createElement } from "react";
     import { renderToStaticMarkup } from "react-dom/server";
     import * as rootExports from "@zircon-labs/primitives";
-    import { Button, Checkbox, Divider, Input, RadioGroup, Skeleton } from "@zircon-labs/primitives";
+    import { Button, Card, Checkbox, Divider, Input, RadioGroup, Skeleton, Textarea } from "@zircon-labs/primitives";
     import { Drawer } from "@zircon-labs/primitives/drawer";
+    import { FileUpload } from "@zircon-labs/primitives/file-upload";
 
-    if (Object.keys(rootExports).sort().join(",") !== "Button,Checkbox,Divider,Input,RadioGroup,Skeleton") process.exit(1);
+    if (Object.keys(rootExports).sort().join(",") !== "Button,Card,Checkbox,Divider,Input,RadioGroup,Skeleton,Textarea") process.exit(1);
     const drawer = renderToStaticMarkup(createElement(Drawer, {
       open: true, onOpenChange() {}, title: "Details", closeLabel: "Close", children: "Body",
     }));
@@ -376,6 +393,12 @@ try {
     const skeleton = renderToStaticMarkup(createElement(Skeleton, { animated: false }));
     const checkbox = renderToStaticMarkup(createElement(Checkbox, { label: "Include notes", hint: "Optional" }));
     const radio = renderToStaticMarkup(createElement(RadioGroup, { name: "choice", label: "Choose", options: [{value: "a", label: "Alpha"}] }));
+    const card = renderToStaticMarkup(createElement(Card, { padding: "none" }, "Summary"));
+    const textarea = renderToStaticMarkup(createElement(Textarea, { label: "Details", rows: 3, defaultValue: "Draft" }));
+    const fileUpload = renderToStaticMarkup(createElement(FileUpload, { selectLabel: "Choose file", onFilesSelect() {} }));
+    if (!card.includes('data-padding="none"') || !card.includes("Summary")) process.exit(1);
+    if (!textarea.includes('rows="3"') || !textarea.includes("Draft")) process.exit(1);
+    if (!fileUpload.includes('type="file"') || !fileUpload.includes("Choose file")) process.exit(1);
     if (!checkbox.includes('type="checkbox"') || !checkbox.includes('aria-describedby=') || !radio.includes('type="radio"') || !radio.includes("Alpha")) process.exit(1);
     if (!button.includes('type="button"') || !button.includes("Remove")) process.exit(1);
     if (!divider.includes("Section") || !input.includes('type="number"')) process.exit(1);
@@ -393,9 +416,12 @@ try {
   writeFileSync(typeFixture, `
     import { createRef } from "react";
     import { Drawer, type DrawerProps, type DrawerSide, type DrawerSize } from "@zircon-labs/primitives/drawer";
-    import { Button, Checkbox, Divider, Input, RadioGroup, Skeleton, type CheckboxDensity, type CheckboxProps, type RadioGroupDensity, type RadioGroupOption, type RadioGroupOrientation, type RadioGroupProps } from "@zircon-labs/primitives";
+    import { FileUpload, type FileUploadProps } from "@zircon-labs/primitives/file-upload";
+    import { Button, Card, Checkbox, Divider, Input, RadioGroup, Skeleton, Textarea, type CardProps, type CheckboxDensity, type CheckboxProps, type RadioGroupDensity, type RadioGroupOption, type RadioGroupOrientation, type RadioGroupProps, type TextareaProps } from "@zircon-labs/primitives";
     // @ts-expect-error Drawer is not a root export.
     import { Drawer as RootDrawer } from "@zircon-labs/primitives";
+    // @ts-expect-error FileUpload has a dedicated client entry.
+    import { FileUpload as RootFileUpload } from "@zircon-labs/primitives";
     const side: DrawerSide = "left";
     const size: DrawerSize = "sm";
     const props: DrawerProps = {
@@ -407,7 +433,10 @@ try {
     const options: RadioGroupOption[] = [{ value: "a", label: "Alpha" }];
     const checkProps: CheckboxProps = { label: "Notes", density, ref: createRef<HTMLInputElement>() };
     const radioProps: RadioGroupProps = { name: "choice", options, density, orientation, ref: createRef<HTMLFieldSetElement>() };
-    <><Drawer {...props} /><Button /><Checkbox {...checkProps} /><Divider /><Input /><RadioGroup {...radioProps} /><Skeleton /></>;
+    const cardProps: CardProps = { padding: "sm", ref: createRef<HTMLDivElement>() };
+    const textareaProps: TextareaProps = { label: "Notes", rows: 3, ref: createRef<HTMLTextAreaElement>() };
+    const uploadProps: FileUploadProps = { selectLabel: "Choose", onFilesSelect(files: File[]) {} };
+    <><Drawer {...props} /><Button /><Card {...cardProps} /><Checkbox {...checkProps} /><Divider /><Input /><RadioGroup {...radioProps} /><Skeleton /><Textarea {...textareaProps} /><FileUpload {...uploadProps} /></>;
   `, "utf8");
   run(process.execPath, [
     join(root, "scripts", "tsc-native.mjs"), "--noEmit", "--strict", "--jsx", "react-jsx",

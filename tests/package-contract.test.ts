@@ -8,15 +8,51 @@ import * as rootExports from "../src/index.js";
 
 import {
   Button,
+  Card,
   Divider,
   Input,
   Skeleton,
+  Textarea,
   type ButtonProps,
   type InputProps,
 } from "../src/index.js";
 
-it("keeps the root runtime exports isolated from Drawer", () => {
-  expect(Object.keys(rootExports).sort()).toEqual(["Button", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton"]);
+it("keeps the root runtime exports isolated from Drawer and FileUpload", () => {
+  expect(Object.keys(rootExports).sort()).toEqual(["Button", "Card", "Checkbox", "Divider", "Input", "RadioGroup", "Skeleton", "Textarea"]);
+});
+
+it("renders Card with default spacing and a border and supports removing both", () => {
+  const card = renderToStaticMarkup(createElement(Card, null, "Contents"));
+  expect(card).toContain('data-padding="md"');
+  expect(card).toContain('data-bordered="true"');
+  expect(card).toContain("Contents");
+
+  const compact = renderToStaticMarkup(createElement(Card, { bordered: false, padding: "none", id: "item" }));
+  expect(compact).toContain('data-padding="none"');
+  expect(compact).toContain('id="item"');
+  expect(compact).not.toContain("data-bordered");
+});
+
+it("keeps Textarea native and associates its label, hint, error, and external descriptions", () => {
+  const markup = renderToStaticMarkup(createElement(Textarea, {
+    "aria-describedby": "details notes-hint",
+    defaultValue: "The draft",
+    error: "Too short",
+    hint: "Use at least ten characters",
+    id: "notes",
+    label: "Notes",
+    name: "notes",
+    rows: 3,
+  }));
+
+  expect(markup).toContain('for="notes"');
+  expect(markup).toContain('aria-describedby="details notes-hint notes-error"');
+  expect(markup).toContain('aria-invalid="true"');
+  expect(markup).toContain('id="notes-hint"');
+  expect(markup).toContain('id="notes-error"');
+  expect(markup).toContain('name="notes"');
+  expect(markup).toContain('rows="3"');
+  expect(markup).toContain(">The draft</textarea>");
 });
 
 describe("Button", () => {

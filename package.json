@@ -1,6 +1,6 @@
 {
   "name": "@zircon-labs/primitives",
-  "version": "0.1.0-beta.3",
+  "version": "0.1.0-beta.4",
   "description": "Public React UI primitives for Zircon projects.",
   "license": "Apache-2.0",
   "type": "module",
@@ -21,6 +21,10 @@
     "./drawer": {
       "types": "./dist/drawer.d.ts",
       "import": "./dist/drawer.js"
+    },
+    "./file-upload": {
+      "types": "./dist/file-upload.d.ts",
+      "import": "./dist/file-upload.js"
     }
   },
   "sideEffects": [

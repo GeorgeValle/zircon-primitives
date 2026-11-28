@@ -1,14 +1,16 @@
 # Zircon Primitives
 
 `@zircon-labs/primitives` provides small, reusable React UI primitives. Version
-`0.1.0-beta.2` is published. This checkout prepares `0.1.0-beta.3`, adding
-Checkbox and RadioGroup; beta.3 has not been published and requires separate authorization.
+`0.1.0-beta.3` is published. This checkout prepares `0.1.0-beta.4`, adding
+Card, Badge, Textarea, and FileUpload; beta.4 has not been published and
+requires separate authorization.
 
-This checkout exports `Button`, `Checkbox`, `Divider`, `Input`, `RadioGroup`, and `Skeleton`. React
+The root entry in this checkout exports `Badge`, `Button`, `Card`, `Checkbox`,
+`Divider`, `Input`, `RadioGroup`, and `Skeleton`. React
 19 is required as a peer dependency.
 
 Install the existing prerelease with
-`pnpm add @zircon-labs/primitives@0.1.0-beta.2` and import the root components and
+`pnpm add @zircon-labs/primitives@0.1.0-beta.3` and import the root components and
 stylesheet:
 
 ```tsx
@@ -26,6 +28,56 @@ import "@zircon-labs/primitives/styles.css";
 `type="button"`; native button attributes, `className`, `style`, and React 19
 `ref` are forwarded to the button element.
 
+### Card, Badge, Textarea, and FileUpload
+
+`Card` is a `div` surface with `bordered` (default `true`), `padding` (`none`,
+`sm`, `md`, `lg`; default `md`) and `tone` (`default`, `muted`). Its React 19 ref
+targets the div. `Badge` is a `span` with sizes `sm` and `md` (default) and tones
+`neutral` (default), `info`, `success`, `warning`, and `danger`. Both are root
+exports and forward native HTML attributes.
+
+`Textarea` and `FileUpload` use dedicated client entries, preserving the
+server-safe root and their client boundaries:
+
+```tsx
+"use client";
+
+import { Badge, Card } from "@zircon-labs/primitives";
+import { Textarea } from "@zircon-labs/primitives/textarea";
+import { FileUpload } from "@zircon-labs/primitives/file-upload";
+import "@zircon-labs/primitives/styles.css";
+
+<Card padding="lg" tone="muted"><Badge tone="success">Ready</Badge></Card>;
+<Textarea label="Notes" hint="Optional" rows={4} />;
+<FileUpload
+  files={files}
+  onFilesChange={setFiles}
+  ariaLabel="Files"
+  dropLabel="Drop files here"
+  selectLabel="Select files"
+  loadingLabel="Loading files"
+/>;
+```
+
+`Textarea` forwards native textarea props and a React 19 ref to the control;
+`label`, `hint`, `error`, and `fullWidth` preserve their field presentation and
+ARIA associations. `FileUpload` keeps files controlled: picker and drop emit
+accepted files from the current operation, rather than appending to `files`.
+`accept` supports extensions, exact MIME types, and MIME wildcards; rejected
+files are reported through `onRejectedFiles`. In single mode only the first
+accepted file is emitted. `disabled` and `status="loading"` block selection and
+drop; loading preserves the file list and shows an indeterminate, labeled
+progressbar. The app owns uploading, progress state, validation and messages.
+
+The CSS fallbacks match a light solid surface and work without a theme package.
+Use inherited `--zircon-card-*`, `--zircon-badge-*`, `--zircon-textarea-*` and
+`--zircon-file-upload-*` tokens to customize an instance or container. For
+example, `--zircon-file-upload-radius: 0.875rem` controls the dropzone radius;
+`--zircon-badge-warning-background: rgb(217 119 6 / 0.14)` retains the translucent
+warning treatment. FileUpload styles its Button instance locally and does not
+change the standalone Button defaults. Progress is an internal dependency and
+is not a package export.
+
 `Input` forwards native input attributes, `className`, `style`, and React 19
 `ref` to its input element. A provided `label` is associated with the input; an
 `id` is generated when a label, hint, or error needs an association and no `id`
@@ -34,8 +86,8 @@ was supplied. Hint and error descriptions are combined with a consumer-provided
 
 ### Choices
 
-The following components are prepared in this checkout and are not included in
-the published beta.2. Import the stylesheet once at the application boundary:
+The following components are already included in the published beta.3. Import
+the stylesheet once at the application boundary:
 
 ```tsx
 import { Checkbox, RadioGroup } from "@zircon-labs/primitives";

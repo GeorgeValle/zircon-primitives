@@ -61,7 +61,7 @@ const expectedDevDependencies = {
   react: "19.2.8",
   "react-dom": "19.2.8",
   typescript: "npm:@typescript/typescript6@6.0.2",
-  vite: "8.2.2",
+  vite: "8.2.6",
   "vite-plugin-dts": "5.1.0",
   vitest: "4.1.10",
 };

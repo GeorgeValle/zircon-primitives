@@ -63,7 +63,7 @@ const expectedDevDependencies = {
   typescript: "npm:@typescript/typescript6@6.0.2",
   vite: "8.2.6",
   "vite-plugin-dts": "5.1.0",
-  vitest: "4.1.10",
+  vitest: "4.1.12",
 };
 
 function run(command, args, options = {}) {
@@ -107,7 +107,7 @@ function assertNoNpmrc(directory) {
 
 function assertManifest(manifest) {
   assert.equal(manifest.name, "@zircon-labs/primitives");
-  assert.equal(manifest.version, "0.1.0-beta.4");
+  assert.equal(manifest.version, "0.1.0-beta.5");
   assert.equal("private" in manifest, false);
   assert.equal(manifest.type, "module");
   assert.equal(manifest.license, "Apache-2.0");
@@ -134,7 +134,7 @@ function assertManifest(manifest) {
     },
   });
   assert.deepEqual(manifest.sideEffects, ["**/*.css"]);
-  assert.equal(manifest.packageManager, "pnpm@10.33.0");
+  assert.equal(manifest.packageManager, "pnpm@11.29.1");
   assert.equal("engines" in manifest, false);
   assert.deepEqual(manifest.publishConfig, { access: "public", tag: "beta" });
 

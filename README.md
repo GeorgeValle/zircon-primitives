@@ -1,8 +1,8 @@
 # Zircon Primitives
 
 `@zircon-labs/primitives` provides small, reusable React UI primitives. Version
-`0.1.0-beta.3` is published. This checkout prepares `0.1.0-beta.4`, adding
-Card, Badge, Textarea, and FileUpload; beta.4 has not been published and
+`0.1.0-beta.4` is published. This checkout prepares `0.1.0-beta.5`, fixing
+FileUpload filename wrapping and updating the development toolchain. Publication
 requires separate authorization.
 
 The root entry in this checkout exports `Badge`, `Button`, `Card`, `Checkbox`,
@@ -10,7 +10,7 @@ The root entry in this checkout exports `Badge`, `Button`, `Card`, `Checkbox`,
 19 is required as a peer dependency.
 
 Install the existing prerelease with
-`pnpm add @zircon-labs/primitives@0.1.0-beta.3` and import the root components and
+`pnpm add @zircon-labs/primitives@0.1.0-beta.4` and import the root components and
 stylesheet:
 
 ```tsx
@@ -65,7 +65,9 @@ ARIA associations. `FileUpload` keeps files controlled: picker and drop emit
 accepted files from the current operation, rather than appending to `files`.
 `accept` supports extensions, exact MIME types, and MIME wildcards; rejected
 files are reported through `onRejectedFiles`. In single mode only the first
-accepted file is emitted. `disabled` and `status="loading"` block selection and
+accepted file is emitted. Set `multiple` and `accept="image/*"` for multiple
+images; return the complete accepted array to `files`. Long filenames wrap
+without widening the dropzone. `disabled` and `status="loading"` block selection and
 drop; loading preserves the file list and shows an indeterminate, labeled
 progressbar. The app owns uploading, progress state, validation and messages.
 
@@ -271,13 +273,15 @@ a built-in fallback, so no additional token stylesheet is required.
 
 ## Development
 
-Development and CI use Node.js 24.20.0 and pnpm 10.33.0 through Corepack.
+Development and CI use Node.js 24.20.0 and pnpm 11.29.1 through Corepack.
 These versions describe the build environment, not a runtime requirement for
-future consumers.
+future consumers. The workspace enforces a minimum release age of 1440 minutes,
+blocks exotic transitive dependency sources, and requires explicit build-script
+approval.
 
 ```sh
 corepack enable
-pnpm install
+pnpm install --frozen-lockfile
 pnpm check
 ```
 

@@ -1,0 +1,7 @@
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+strictDepBuilds: true
+overrides:
+  source-map-js: 1.2.2
+  undici: 7.30.1
+  parse5: 8.1.1

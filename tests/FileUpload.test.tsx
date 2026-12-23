@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Jorge Guillermo Valle
 // SPDX-License-Identifier: Apache-2.0
 
+import { useState } from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FileUpload } from "../src/file-upload.js";
@@ -16,6 +19,47 @@ const drag = (files: File[] = [], types = ["Files"]) => ({ dataTransfer: { files
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("FileUpload", () => {
+  it("wraps unbroken long filenames within the grid", () => {
+    const css = readFileSync(resolve(import.meta.dirname, "../src/components/FileUpload.module.css"), "utf8");
+    expect(css).toMatch(/\.item\s*\{[^}]*overflow-wrap:\s*anywhere\b/);
+  });
+
+  it.each(["picker", "drop"] as const)("replaces the controlled image list on %s, preserving file names and order", (method) => {
+    const files = [
+      makeFile("a".repeat(180) + ".png", "image/png"),
+      makeFile("image.jpg", "image/jpeg"),
+      makeFile("image.jpg", "image/jpeg"),
+    ];
+    const rejected = makeFile("notes.txt", "text/plain");
+    const onFilesChange = vi.fn();
+    const onRejectedFiles = vi.fn();
+    function ControlledImages() {
+      const [current, setCurrent] = useState<File[]>([]);
+      return <FileUpload {...baseProps} files={current} multiple accept="image/*" onFilesChange={(next) => { onFilesChange(next); setCurrent(next); }} onRejectedFiles={onRejectedFiles} />;
+    }
+    render(<ControlledImages />);
+    const input = screen.getByLabelText("Select files") as HTMLInputElement;
+    expect(input.multiple).toBe(true);
+    expect(input.accept).toBe("image/*");
+    const select = (batch: File[]) => {
+      if (method === "picker") fireEvent.change(input, { target: { files: batch } });
+      else fireEvent.drop(screen.getByRole("group").firstElementChild as HTMLElement, drag(batch));
+    };
+    const names = () => screen.getAllByRole("listitem").map((item) => item.textContent);
+    select([files[1]]);
+    select([files[0], rejected, files[1], files[2]]);
+    expect(onFilesChange).toHaveBeenLastCalledWith(files);
+    expect(onRejectedFiles).toHaveBeenCalledWith([rejected]);
+    expect(names()).toEqual(files.map((file) => file.name));
+    select([rejected]);
+    expect(onFilesChange).toHaveBeenCalledTimes(2);
+    expect(names()).toEqual(files.map((file) => file.name));
+    select(files);
+    expect(onFilesChange).toHaveBeenCalledTimes(3);
+    expect(names()).toEqual(files.map((file) => file.name));
+  });
+
+
   it("opens its native input, accepts repeated selections, filters rejected files and keeps a controlled list", () => {
     const onFilesChange = vi.fn();
     const onRejectedFiles = vi.fn();

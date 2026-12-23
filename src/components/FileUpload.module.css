@@ -17,7 +17,7 @@
 }
 .input { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 .list { display: grid; gap: var(--zircon-file-upload-list-gap, 0.5rem); list-style: none; margin: 0; padding: 0; }
-.item { background: var(--zircon-file-upload-item-background, #ffffff); border: 1px solid var(--zircon-file-upload-item-border, #dbe3ef); border-radius: var(--zircon-file-upload-item-radius, 0.625rem); padding: var(--zircon-file-upload-item-padding, 0.5rem 0.75rem); }
+.item { background: var(--zircon-file-upload-item-background, #ffffff); border: 1px solid var(--zircon-file-upload-item-border, #dbe3ef); border-radius: var(--zircon-file-upload-item-radius, 0.625rem); overflow-wrap: anywhere; padding: var(--zircon-file-upload-item-padding, 0.5rem 0.75rem); }
 .sizeSm { --_zircon-file-upload-size-padding: var(--zircon-file-upload-padding-sm, 0.75rem); --_zircon-file-upload-size-gap: var(--zircon-file-upload-gap-sm, 0.5rem); font-size: 0.875rem; }
 .sizeMd { --_zircon-file-upload-size-padding: var(--zircon-file-upload-padding-md, 1.25rem); --_zircon-file-upload-size-gap: var(--zircon-file-upload-gap-md, 0.75rem); font-size: 0.9375rem; }
 .sizeLg { --_zircon-file-upload-size-padding: var(--zircon-file-upload-padding-lg, 1.5rem); --_zircon-file-upload-size-gap: var(--zircon-file-upload-gap-lg, 1rem); font-size: 1rem; }
